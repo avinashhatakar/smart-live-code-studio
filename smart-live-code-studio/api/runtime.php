@@ -1,0 +1,8 @@
+<?php
+require __DIR__.'/common.php';
+$op=$j['op']??'';$images=['python'=>'python:3.12-slim','node'=>'node:22-slim','php'=>'php:8.3-cli'];$lang=$j['language']??'';
+if(!isset($images[$lang])||!in_array($op,['run','check'],true))fail('Unsupported operation');
+$code=$j['code']??null;if(!is_string($code)||strlen($code)>200000)fail('Invalid code');
+$name='studio-'.bin2hex(random_bytes(12));$cmd=['docker','run','--rm','--name',$name,'--pull=never','--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--memory=128m','--cpus=0.5','--pids-limit=32','--user=65534:65534','--tmpfs','/tmp:rw,noexec,nosuid,size=16m','-i',$images[$lang]];
+$args=match($lang){'python'=>$op==='check'?['python','-c','import sys; compile(sys.stdin.read(), "studio", "exec")']:['python','-B','-'],'node'=>$op==='check'?['node','--check']:['node'],'php'=>$op==='check'?['php','-l']:['php']};
+$in=tempnam(sys_get_temp_dir(),'sti');$out=tempnam(sys_get_temp_dir(),'sto');file_put_contents($in,$code);$p=proc_open(array_merge($cmd,$args),[0=>['file',$in,'r'],1=>['file',$out,'w'],2=>['file',$out,'a']],$pipes,null,null,['bypass_shell'=>true]);if(!is_resource($p)){unlink($in);unlink($out);fail('Docker unavailable');}$end=microtime(true)+12;do{$s=proc_get_status($p);if(!$s['running'])break;usleep(50000);}while(microtime(true)<$end && filesize($out)<200000);if($s['running']){proc_terminate($p);$cleanup=proc_open(['docker','rm','-f',$name],[0=>['pipe','r'],1=>['file',$out,'a'],2=>['file',$out,'a']],$pp);if(is_resource($cleanup)){fclose($pp[0]);proc_close($cleanup);}}proc_close($p);$text=file_get_contents($out,false,null,0,200000);unlink($in);unlink($out);echo json_encode(['exit'=>$s['running']?-1:$s['exitcode'],'output'=>$text],JSON_INVALID_UTF8_SUBSTITUTE);

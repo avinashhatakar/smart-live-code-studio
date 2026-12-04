@@ -1,0 +1,6 @@
+<?php
+require __DIR__.'/common.php';
+$model=$j['model']??'';$task=$j['task']??'';$code=$j['code']??'';$name=$j['filename']??'';
+if(!is_string($model)||!preg_match('~^[a-zA-Z0-9_.:/-]{1,100}$~D',$model)||!is_string($task)||!is_string($code)||!is_string($name)||strlen($task)>8000||strlen($code)>80000||strlen($name)>240||trim($task)==='')fail('Invalid AI request');
+if(!function_exists('curl_init'))fail('Enable PHP curl extension');
+$c=curl_init('http://127.0.0.1:11434/api/generate');curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>['Content-Type: application/json'],CURLOPT_POSTFIELDS=>json_encode(['model'=>$model,'prompt'=>"You are a local coding assistant. Return complete replacement code without markdown fences if asked to edit; otherwise explain. File: $name\nTask: $task\nSource:\n$code",'stream'=>false,'options'=>['num_predict'=>4096]]),CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_TIMEOUT=>180,CURLOPT_PROXY=>'']);$r=curl_exec($c);$status=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);if($r===false||$status!==200)fail('Ollama unavailable or model missing. Start Ollama and pull the model.',502);$out=json_decode($r,true);if(!is_string($out['response']??null))fail('Invalid Ollama response',502);echo json_encode(['response'=>$out['response']],JSON_INVALID_UTF8_SUBSTITUTE);

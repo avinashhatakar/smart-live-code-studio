@@ -1,0 +1,9 @@
+<?php
+require __DIR__.'/common.php';
+function ident($s){if(!is_string($s)||!preg_match('/^[A-Za-z0-9_]{1,64}$/D',$s))fail('Invalid identifier');return '`'.$s.'`';}
+$op=$j['op']??'';if(!in_array($op,['insert','update','delete'],true))fail('Invalid operation');
+$table=ident($j['table']??'');$db=ident($j['database']??'');$port=filter_var($j['port']??3306,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>65535]]);if(!$port)fail('Invalid port');
+$values=$j['values']??[];$key=$j['key']??'';$id=$j['id']??null;if(!is_array($values)||count($values)>100)fail('Invalid values');foreach($values as $k=>$v){ident($k);if(!is_scalar($v)&&$v!==null)fail('Invalid value');}if($op!=='insert'){ident($key);if(!is_scalar($id))fail('Invalid key value');}if($op!=='delete'&&!count($values))fail('No values');
+try{$pdo=new PDO('mysql:host=127.0.0.1;port='.$port.';dbname='.trim($db,'`').';charset=utf8mb4',$j['user']??'',$j['password']??'',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_TIMEOUT=>3]);
+if($op!=='insert'){$s=$pdo->query('SHOW INDEX FROM '.$table.' WHERE Key_name = \'PRIMARY\'');$pk=$s->fetchAll(PDO::FETCH_ASSOC);if(count($pk)!==1||$pk[0]['Column_name']!==$key)fail('Single-column primary key required');}
+$cols=array_map('ident',array_keys($values));$args=array_values($values);if($op==='insert')$sql='INSERT INTO '.$table.' ('.implode(',',$cols).') VALUES ('.implode(',',array_fill(0,count($cols),'?')).')';elseif($op==='update'){$sql='UPDATE '.$table.' SET '.implode(',',array_map(fn($c)=>$c.'=?',$cols)).' WHERE '.ident($key).'=?';$args[]=$id;}else{$sql='DELETE FROM '.$table.' WHERE '.ident($key).'=?';$args=[$id];}$s=$pdo->prepare($sql);$s->execute($args);echo json_encode(['affected'=>$s->rowCount()]);}catch(Throwable $e){fail('Database operation failed: '.$e->getMessage());}

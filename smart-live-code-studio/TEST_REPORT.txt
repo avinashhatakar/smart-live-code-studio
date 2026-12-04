@@ -1,0 +1,55 @@
+No syntax errors detected in api/ai.php
+No syntax errors detected in api/common.php
+No syntax errors detected in api/crud.php
+No syntax errors detected in api/database.php
+No syntax errors detected in api/git.php
+No syntax errors detected in api/project-ai.php
+No syntax errors detected in api/publish.php
+No syntax errors detected in api/run.php
+No syntax errors detected in api/runtime.php
+No syntax errors detected in router.php
+PASS syntax app.js
+PASS syntax import-core.js
+PASS syntax studio3.js
+PASS syntax studio4.js
+PASS syntax studio5.js
+PASS syntax studio6.js
+PASS syntax sw.js
+PASS syntax upgrade.js
+No syntax errors detected in api/common.php
+No syntax errors detected in api/publish.php
+No syntax errors detected in api/database.php
+No syntax errors detected in api/run.php
+No syntax errors detected in router.php
+PASS syntax app.js
+PASS syntax upgrade.js
+PASS syntax sw.js
+PASS HTTP GET, include, session cookie
+PASS HTTP POST and session persistence
+PASS static asset
+PASS invalid paths and missing entry
+PASS legacy CLI runner
+PASS request guard
+PASS deflated ZIP text and binary byte preservation
+PASS Git init
+PASS Git sync
+PASS Git stage
+PASS Git commit
+PASS Git status
+PASS Git log
+PASS Git branches
+PASS Git diff
+PASS rejection git
+PASS rejection git
+PASS rejection project-ai
+PASS Git init
+PASS Git sync
+PASS Git stage
+PASS Git commit
+PASS Git branch-create
+PASS Git checkout
+PASS Git merge
+PASS Git branches
+PASS invalid input git
+PASS invalid input crud
+PASS invalid input crud

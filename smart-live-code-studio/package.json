@@ -1,0 +1,9 @@
+{
+  "name": "smart-live-code-studio",
+  "version": "3.0.0",
+  "private": true,
+  "dependencies": {
+    "monaco-editor": "0.52.2",
+    "jszip": "3.10.1"
+  }
+}
